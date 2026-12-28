@@ -1,0 +1,91 @@
+manifestVersion: 1
+id: vivgui-multica
+storage:
+  dataRoot: data
+environment:
+  - name: FRONTEND_ORIGIN
+    services:
+      - backend
+    note: >-
+      The address you open Multica at, such as http://umbrel.local:8967 or your Tailscale address with the port. Multica uses it in invitation links and in the setup commands it shows. With an https address, sign-in only works over HTTPS.
+  - name: ALLOWED_EMAILS
+    services:
+      - backend
+    note: >-
+      Email addresses that can create an account without an invitation, separated by commas. Leave empty to allow any address.
+  - name: ALLOW_SIGNUP
+    services:
+      - backend
+    default: "true"
+    options:
+      - "false"
+    note: >-
+      Select false to stop new people from creating accounts.
+  - name: SMTP_HOST
+    services:
+      - backend
+    note: >-
+      SMTP server that sends sign-in codes and invitations, such as smtp.example.com. Without it, sign-in codes only appear in the app's logs.
+  - name: SMTP_PORT
+    services:
+      - backend
+    default: "587"
+    note: >-
+      SMTP server port. Use 587 for most providers, or 465 for providers that need TLS from the start.
+  - name: SMTP_USERNAME
+    services:
+      - backend
+    note: >-
+      SMTP username.
+  - name: SMTP_PASSWORD
+    services:
+      - backend
+    note: >-
+      SMTP password or app password.
+  - name: SMTP_FROM_EMAIL
+    services:
+      - backend
+    note: >-
+      Sender address your SMTP provider lets you send from.
+  - name: DO_NOT_TRACK
+    services:
+      - backend
+    options:
+      - "1"
+    note: >-
+      Select 1 to turn off the anonymous daily usage report that Multica sends to its developers.
+category: developer
+name: Multica
+version: "0.18.0"
+tagline: One workspace for your team and its coding agents
+description: >-
+  Multica puts coding agents such as Claude Code, Codex and Cursor on the same board as your team. Assign an issue to an agent, and it picks up the work on a computer you control and posts the result as a comment for you to review.
+
+
+  To sign in for the first time, enter your email and request a code. Email isn't set up by default, so the code appears in the app's logs: right-click Multica on your umbrelOS home screen, choose Troubleshoot, and look for "Verification code". To get codes by email instead, add your SMTP details in the app's settings.
+
+
+  Agents don't run on your Umbrel. Install the Multica CLI on the computer that has your coding tools, then connect it with this command, using the address you open Multica at for both URLs:
+
+
+  `multica setup self-host --server-url http://umbrel.local:8967 --app-url http://umbrel.local:8967`
+
+
+  Agents run with the full permissions of the user that starts the Multica daemon on that computer.
+releaseNotes: ""
+developer: Multica
+website: https://multica.ai
+dependencies: []
+repo: https://github.com/multica-ai/multica
+support: https://github.com/multica-ai/multica/issues
+port: 8967
+icon: https://raw.githubusercontent.com/multica-ai/multica/v0.18.0/apps/web/public/icons/icon-512.png
+gallery:
+  - https://raw.githubusercontent.com/multica-ai/multica/v0.18.0/docs/assets/readme/team.webp
+  - https://raw.githubusercontent.com/multica-ai/multica/v0.18.0/docs/assets/readme/issue.webp
+  - https://raw.githubusercontent.com/multica-ai/multica/v0.18.0/docs/assets/readme/run.webp
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: vivgui
+submission: https://github.com/vivgui/umbrel-app-store

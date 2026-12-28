@@ -1,0 +1,101 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: vivgui-multica_proxy_1
+      APP_PORT: 80
+      # Multica has its own accounts, and its CLI, daemon, desktop and mobile
+      # clients can't pass the Umbrel login.
+      PROXY_AUTH_ADD: "false"
+
+  # The web image can't forward WebSockets, so this puts the web app and the API
+  # on one address, following Multica's "single origin" setup.
+  proxy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: on-failure
+    depends_on:
+      - backend
+      - frontend
+    environment:
+      TRUSTED_PROXIES: ${NETWORK_IP}/16
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        cat > /etc/caddy/Caddyfile <<'EOF'
+        {
+          admin off
+          auto_https off
+          servers {
+            trusted_proxies static {$$TRUSTED_PROXIES}
+          }
+        }
+
+        :80 {
+          @backend path /health /ws /ws/* /collab /api/daemon/ws
+          handle @backend {
+            reverse_proxy vivgui-multica_backend_1:8080 {
+              flush_interval -1
+            }
+          }
+
+          # Sign-in requests skip the web app so rate limits see the real client.
+          @auth {
+            method POST
+            path /auth/*
+          }
+          handle @auth {
+            reverse_proxy vivgui-multica_backend_1:8080
+          }
+
+          handle {
+            reverse_proxy vivgui-multica_frontend_1:3000
+          }
+        }
+        EOF
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+
+  frontend:
+    image: ghcr.io/multica-ai/multica-web:v0.18.0@sha256:536bd46b4b36e61c10b46216a259382edd4d30ef592d27b1361a9d4812503155
+    restart: on-failure
+    depends_on:
+      - backend
+    environment:
+      HOSTNAME: "0.0.0.0"
+      REMOTE_API_URL: http://vivgui-multica_backend_1:8080
+
+  backend:
+    image: ghcr.io/multica-ai/multica-backend:v0.18.0@sha256:0470d561d9d6c94ba04a6449296cc1fd21b699bd0499bcae46d8df4378ef19f8
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      PORT: "8080"
+      DATABASE_URL: postgres://multica:${APP_VIVGUI_MULTICA_POSTGRES_PASSWORD}@vivgui-multica_postgres_1:5432/multica?sslmode=disable
+      JWT_SECRET: ${APP_VIVGUI_MULTICA_JWT_SECRET}
+      MULTICA_VCS_INTEGRATION_ENABLED: "true"
+      MULTICA_VCS_SECRET_KEY: ${APP_VIVGUI_MULTICA_VCS_SECRET_KEY}
+      MULTICA_TRUSTED_PROXIES: ${NETWORK_IP}/16
+      # Multica builds its links and setup commands from this address. Any other
+      # address of the device also works in the browser.
+      FRONTEND_ORIGIN: http://${DEVICE_DOMAIN_NAME}:${APP_PROXY_PORT}
+      ALLOW_SIGNUP: "true"
+      SMTP_PORT: "587"
+    volumes:
+      - ${APP_DATA_DIR}/data/uploads:/app/data/uploads
+
+  postgres:
+    image: pgvector/pgvector:0.8.3-pg17@sha256:be400b50812ab2cc908ed78593fda2e51e3b45fe774fa637f1c7b16e68531d95
+    restart: on-failure
+    environment:
+      POSTGRES_DB: multica
+      POSTGRES_USER: multica
+      POSTGRES_PASSWORD: ${APP_VIVGUI_MULTICA_POSTGRES_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/data/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U multica -d multica"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
