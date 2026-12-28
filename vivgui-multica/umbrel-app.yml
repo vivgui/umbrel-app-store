@@ -56,7 +56,7 @@ environment:
       Select 1 to turn off the anonymous daily usage report that Multica sends to its developers.
 category: developer
 name: Multica
-version: "0.18.0-patch.1"
+version: "0.18.0-patch.2"
 tagline: One workspace for your team and its coding agents
 description: >-
   Multica puts coding agents such as Claude Code, Codex and Cursor on the same board as your team. Assign an issue to an agent, and it picks up the work on a computer you control and posts the result as a comment for you to review.
@@ -73,7 +73,7 @@ description: >-
 
   Agents run with the full permissions of the user that starts the Multica daemon on that computer.
 releaseNotes: >-
-  Opening Multica now takes you to the sign-in page, or straight to your workspace if you are signed in, instead of the Multica marketing page.
+  Avatars you upload now show up right away instead of turning into a placeholder icon.
 developer: Multica
 website: https://multica.ai
 dependencies: []

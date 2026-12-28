@@ -46,6 +46,14 @@ services:
             reverse_proxy vivgui-multica_backend_1:8080
           }
 
+          # The avatar preview loads /uploads/..., which nothing serves. Use the
+          # attachment route, which checks that the viewer can see the file.
+          @upload path_regexp upload ^/uploads/workspaces/[0-9a-f-]+/([0-9a-f-]+)(\.[A-Za-z0-9]+)?$$
+          handle @upload {
+            rewrite * /api/attachments/{re.upload.1}/download
+            reverse_proxy vivgui-multica_backend_1:8080
+          }
+
           handle {
             reverse_proxy vivgui-multica_frontend_1:3000
           }
