@@ -1,0 +1,72 @@
+manifestVersion: 1.1
+id: vivgui-bookorbit
+storage:
+  dataRoot: data
+folderAccess:
+  - id: umbrel-downloads:books
+    name: Books
+    note: Your ebooks, audiobooks, comics and PDFs. Available inside BookOrbit at /books.
+    mounts:
+      - service: app
+        targetPath: /books
+environment:
+  - name: APP_URL
+    services:
+      - app
+    note: >-
+      The address you open BookOrbit at, such as http://umbrel.local:8968 or your Tailscale address with the port. BookOrbit uses it in emails and notifications, for Kobo sync and for single sign-on.
+  - name: OIDC_ALLOW_LOCAL_ISSUERS
+    services:
+      - app
+    default: "false"
+    options:
+      - "true"
+    note: >-
+      Select true if you sign in through an OIDC provider on your own network, such as one running on this Umbrel.
+category: media
+name: BookOrbit
+version: "3.14.0"
+tagline: Your ebooks, audiobooks, comics and PDFs in one place
+description: >-
+  BookOrbit is a library and reader for the books you own. Read ebooks, PDFs and comics or listen to audiobooks in your browser, and pick up where you left off on another device.
+
+
+  To create your admin account, open BookOrbit and paste the password umbrelOS shows for this app into the Setup token field. It's only used once: you choose your own username and password on the same page.
+
+
+  Then create a library and add the folder /books. That's the books folder inside Downloads on your Umbrel, so you can add files there with the Files app or upload them in BookOrbit. To use another folder, change it in the app's settings.
+
+
+  - Give everyone at home their own account, with their own progress and permissions
+
+  - Sync with Kobo and KOReader, and connect other reading apps over OPDS
+
+  - Fetch covers and details from 12 metadata providers, and edit books in bulk
+
+  - Keep highlights and notes, and see your reading statistics
+
+  - Use the apps for iPhone, iPad, Apple Watch and Android
+
+
+  BookOrbit uses its own accounts instead of the Umbrel login, because its mobile apps and e-readers can't pass that login.
+releaseNotes: ""
+developer: BookOrbit
+website: https://bookorbit.app
+dependencies: []
+permissions:
+  - STORAGE_DOWNLOADS
+repo: https://github.com/bookorbit/bookorbit
+support: https://github.com/bookorbit/bookorbit/issues
+port: 8968
+icon: https://raw.githubusercontent.com/bookorbit/bookorbit/v3.14.0/client/public/pwa-icon-source.svg
+gallery:
+  - https://raw.githubusercontent.com/bookorbit/bookorbit-site/fb2936ed11bb8c3612ec2c158c60b55c1c0a07b1/public/images/home/dashboard-overview-2000.webp
+  - https://raw.githubusercontent.com/bookorbit/bookorbit-site/fb2936ed11bb8c3612ec2c158c60b55c1c0a07b1/public/images/home/library-grid-2000.webp
+  - https://raw.githubusercontent.com/bookorbit/bookorbit-site/fb2936ed11bb8c3612ec2c158c60b55c1c0a07b1/public/images/home/ebook-reader-2000.webp
+  - https://raw.githubusercontent.com/bookorbit/bookorbit-site/fb2936ed11bb8c3612ec2c158c60b55c1c0a07b1/public/images/home/audiobook-player-2000.webp
+  - https://raw.githubusercontent.com/bookorbit/bookorbit-site/fb2936ed11bb8c3612ec2c158c60b55c1c0a07b1/public/images/home/reading-stats-2000.webp
+path: ""
+defaultUsername: ""
+deterministicPassword: true
+submitter: vivgui
+submission: https://github.com/vivgui/umbrel-app-store
